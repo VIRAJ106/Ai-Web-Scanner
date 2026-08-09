@@ -1,0 +1,22 @@
+accessibility-ai/
+
+app/
+components/
+lib/
+api/
+
+scanner/
+    axe.ts
+    playwright.ts
+    lighthouse.ts
+
+ai/
+    prompts.ts
+    generateFix.ts
+
+patches/
+    html.ts
+    react.ts
+    wordpress.ts
+
+database/

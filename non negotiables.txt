@@ -1,0 +1,10 @@
+You are implementing my project.
+
+Do NOT redesign anything.
+
+The UI design, fonts, colors, spacing,
+animations, and architecture are already decided.
+
+Only implement exactly what is written.
+
+If anything is unclear, ask before coding.

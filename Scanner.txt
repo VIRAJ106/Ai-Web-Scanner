@@ -1,0 +1,22 @@
+Scanner
+Open page
+
+↓
+
+Wait for load
+
+↓
+
+Run axe-core
+
+↓
+
+Capture HTML
+
+↓
+
+Screenshot
+
+↓
+
+Save issues

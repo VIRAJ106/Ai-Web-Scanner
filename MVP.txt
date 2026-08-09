@@ -1,0 +1,29 @@
+User enters URL
+
+↓
+
+Crawler visits website
+
+↓
+
+axe-core scan
+
+↓
+
+Collect issues
+
+↓
+
+Extract HTML + context
+
+↓
+
+LLM generates fixes
+
+↓
+
+Store results
+
+↓
+
+Dashboard

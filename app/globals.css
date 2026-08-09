@@ -1,0 +1,398 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* --- Design System Tokens --- */
+:root {
+  --canvas: #FCFCFB;
+  --surface: #F3F4F6;
+  --ink: #18181B;
+  --slate: #71717A;
+  --focus-blue: #2563EB;
+  --success-green: #16A34A;
+  --warning-amber: #D97706;
+  --critical-red: #DC2626;
+
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+
+  --border-color: #E5E7EB;
+  --border-radius: 12px;
+  --max-width: 1100px;
+}
+
+/* --- Base Resets & Accessibility Defaults --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Accessible focus outline */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-blue);
+  outline-offset: 4px;
+}
+
+/* --- Typography --- */
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 3.5rem; /* ~56px-64px */
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: 2.25rem; /* ~36px-40px */
+  margin-bottom: 1.5rem;
+}
+
+h3 {
+  font-size: 1.5rem; /* ~24px */
+  margin-bottom: 1rem;
+}
+
+p {
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+.text-muted {
+  color: var(--slate);
+}
+
+/* Monospace fonts for code/technical identifiers */
+code, pre, .code-text, .mono-badge {
+  font-family: var(--font-mono);
+  font-size: 0.88rem; /* ~15px */
+}
+
+/* --- Layout Grid --- */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+section {
+  padding: 6rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--border-radius);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background-color: var(--focus-blue);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover {
+  background-color: #1D4ED8;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--slate);
+}
+
+.btn-ghost:hover {
+  color: var(--ink);
+  background-color: var(--surface);
+}
+
+/* --- Cards (No floating shadow, 1px border, 12px radius) --- */
+.card {
+  background-color: var(--canvas);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 2rem;
+  transition: border-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--slate);
+}
+
+.card-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1.5rem;
+}
+
+/* --- Code Block Wrapper --- */
+.code-block {
+  font-family: var(--font-mono);
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1.25rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Diff formatting */
+.diff-removed {
+  background-color: #FEE2E2;
+  color: var(--critical-red);
+  padding: 0.125rem 0.25rem;
+  border-radius: 4px;
+}
+
+.diff-added {
+  background-color: #DCFCE7;
+  color: var(--success-green);
+  padding: 0.125rem 0.25rem;
+  border-radius: 4px;
+}
+
+/* --- Status/Metric Badges --- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: var(--font-sans);
+}
+
+.badge-critical {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: var(--critical-red);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.badge-warning {
+  background-color: rgba(217, 119, 6, 0.1);
+  color: var(--warning-amber);
+  border: 1px solid rgba(217, 119, 6, 0.2);
+}
+
+.badge-success {
+  background-color: rgba(22, 163, 74, 0.1);
+  color: var(--success-green);
+  border: 1px solid rgba(22, 163, 74, 0.2);
+}
+
+/* --- Context Stack Hero Animations --- */
+.context-stack-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+  perspective: 1000px;
+}
+
+.context-layer {
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  opacity: 0;
+  transform: translateY(20px) rotateX(-5deg);
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.context-layer.visible {
+  opacity: 1;
+  transform: translateY(0) rotateX(0);
+}
+
+.context-layer .layer-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-width: 100px;
+}
+
+.context-layer .layer-value {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.context-status-card {
+  border: 1px dashed var(--slate);
+  background-color: transparent;
+  text-align: center;
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: all 0.5s ease 0.4s;
+}
+
+.context-status-card.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.patch-card {
+  border: 2px solid var(--success-green);
+  background-color: rgba(22, 163, 74, 0.02);
+  opacity: 0;
+  transform: translateY(15px);
+  transition: all 0.6s ease;
+}
+
+.patch-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Centralized Global Component Layout Styles --- */
+
+/* Nav link overrides */
+.nav-link {
+  text-decoration: none;
+  color: var(--slate);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+.nav-link:hover {
+  color: var(--ink);
+}
+
+/* Footer layout and link overrides */
+.footer-link {
+  text-decoration: none;
+  color: var(--slate);
+  font-size: 0.9rem;
+  transition: color 0.2s ease;
+}
+.footer-link:hover {
+  color: var(--ink);
+}
+
+/* Spin animation for loading icons */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive Component Medias */
+@media (min-width: 600px) {
+  .diff-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (min-width: 768px) {
+  /* Nav desktop layout */
+  .desktop-nav {
+    display: block !important;
+  }
+  .mobile-toggle {
+    display: none !important;
+  }
+  
+  /* Footer layout */
+  .footer-layout {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+  .footer-links {
+    grid-template-columns: repeat(2, 120px) !important;
+  }
+  
+  /* Pricing layout */
+  .pricing-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (min-width: 992px) {
+  /* Dashboard layout split */
+  .dashboard-grid {
+    grid-template-columns: 340px 1fr !important;
+  }
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .context-layer,
+  .context-status-card,
+  .patch-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-spin {
+    animation: none !important;
+  }
+}

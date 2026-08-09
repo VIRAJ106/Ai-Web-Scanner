@@ -1,0 +1,334 @@
+Pass 1 — Design Plan
+Subject
+
+Accessibility AI
+
+An AI accessibility engineer that understands webpage context and generates production-ready accessibility patches.
+
+Audience:
+
+Frontend developers
+Accessibility consultants
+Engineering teams
+
+Single goal:
+
+Convince users that this AI understands their code before suggesting fixes.
+
+1. Color System
+
+Instead of black & blue (GitHub) or purple gradients (AI SaaS), I'd use a palette inspired by code editors and WCAG accessibility reports.
+
+Token	Color	Why
+Canvas	#FCFCFB	Soft white. Easier on the eyes than pure white.
+Surface	#F3F4F6	Cards, code containers, panels.
+Ink	#18181B	Almost-black. High readability without harshness.
+Slate	#71717A	Secondary text, labels, metadata.
+Focus Blue	#2563EB	Accessibility, keyboard focus, links, CTAs.
+Success Green	#16A34A	Approved fixes, passed checks, confidence.
+Why?
+
+Accessibility tools should naturally communicate trust.
+
+Bright gradients, neon glows, and saturated colors suggest "AI magic."
+
+Your product is about engineering confidence, so the palette should feel calm, precise, and dependable.
+
+2. Typography
+
+This is where I'd give the site personality.
+
+Display
+IBM Plex Serif
+
+Used only for headlines.
+
+Example:
+
+Accessibility,
+fixed with context.
+
+Why?
+
+IBM Plex was designed for engineering and technical communication. The serif variant adds warmth and authority without feeling corporate.
+
+Body
+Inter
+
+Reason:
+
+Excellent readability
+Familiar to developers
+Great variable font
+Perfect UI font
+Utility
+IBM Plex Mono
+
+Only for:
+
+filenames
+HTML
+confidence values
+issue IDs
+patches
+
+Example
+
+alt="Fresh artisan bread..."
+
+Instead of making everything monospaced, reserve it for technical content so it immediately signals "code."
+
+Type Scale
+Hero
+
+64px
+IBM Plex Serif
+600
+
+↓
+
+Section Titles
+
+40px
+
+↓
+
+Card Titles
+
+24px
+
+↓
+
+Body
+
+17px
+
+↓
+
+Code
+
+15px IBM Plex Mono
+
+Lots of whitespace.
+
+No oversized paragraphs.
+
+3. Layout Concept
+
+Most SaaS websites do this:
+
+Hero
+
+↓
+
+Logo Strip
+
+↓
+
+Features
+
+↓
+
+Pricing
+
+↓
+
+FAQ
+
+I don't want that.
+
+Instead:
+
+────────────────────────────
+
+Navigation
+
+────────────────────────────
+
+Hero
+
+(Context becoming AI reasoning)
+
+────────────────────────────
+
+How It Thinks
+
+(Context Builder)
+
+────────────────────────────
+
+Live Issue Review
+
+(Current vs Suggested)
+
+────────────────────────────
+
+Workflow
+
+Scan
+↓
+
+Understand
+↓
+
+Generate
+↓
+
+Review
+↓
+
+Export
+
+────────────────────────────
+
+Frameworks
+
+React
+HTML
+WordPress
+GitHub
+
+────────────────────────────
+
+Pricing
+
+────────────────────────────
+
+Notice there are no feature cards.
+
+Every section represents an actual stage of your product.
+
+4. Signature Element ⭐
+
+This is where I want to spend the design's boldness.
+
+"Context Stack"
+
+Imagine a vertical animated stack:
+
+Image
+
+↓
+
+Heading
+
+↓
+
+Paragraph
+
+↓
+
+Parent Section
+
+↓
+
+Filename
+
+↓
+
+AI
+
+↓
+
+Patch
+
+Each layer slides into place.
+
+Finally:
+
+✓ Context understood
+
+↓
+
+Generated patch
+
+This becomes the hero.
+
+Visitors immediately understand
+
+"Oh...
+
+The AI doesn't just read HTML.
+
+It reads context."
+
+No competitor I've seen presents accessibility this way.
+
+Motion
+
+Very restrained.
+
+Only one animation:
+
+The context stack builds itself.
+
+Everything else fades in naturally.
+
+Respect prefers-reduced-motion.
+
+Buttons
+
+Primary
+
+Start Free Scan
+
+Secondary
+
+View Demo
+Cards
+
+Not floating.
+
+No shadows.
+
+Just
+
+1px border
+
+12px radius
+
+lots of whitespace
+
+Almost like documentation.
+
+Icons
+
+Simple outline icons.
+
+Never colorful.
+
+The color should come from the data:
+
+green = pass
+amber = warning
+red = critical
+
+Not decorative illustrations.
+
+Review Against the Brief (Self-Critique)
+
+Now I'll check whether this feels generic.
+
+✅ Good
+
+The layout follows your actual workflow instead of a generic SaaS template.
+
+The "Context Stack" is rooted in your product's core differentiator and directly visualizes what your Context Builder collects before AI generates a fix. It wouldn't make sense for another AI product because it's specific to accessibility context and patch generation.
+
+The typography mix (IBM Plex Serif + Inter + IBM Plex Mono) reinforces the engineering focus without feeling cold.
+
+ What I'd change
+
+My first instinct was to make the hero a code editor. That's what every developer tool does today (GitHub, Vercel, Supabase, Warp, Cursor, etc.), so I would avoid it.
+
+Instead, the hero should look more like an inspection workflow: layers of webpage context converging into a generated patch. That tells your story at a glance and becomes the visual identity people remember.
+
+Final Design Direction
+
+Style: Quiet engineering elegance.
+
+Mood: Calm, trustworthy, technical.
+
+Signature: The animated Context Stack that transforms webpage context into an accessibility patch.
+
+Reasoning: Your product's differentiator isn't that it uses AI—it's that the AI understands context before writing code. Every major design decision, from layout to typography to motion, reinforces that idea instead of relying on generic "AI SaaS" visuals. I think this gives the site a distinctive identity that developers will immediately associate with your product rather than with the broader AI tooling trend.

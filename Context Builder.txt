@@ -1,0 +1,30 @@
+Context Builder
+Instead of sending:
+
+<img src="bread.jpg">
+
+collect:
+
+Page title
+
+Nearby heading
+
+Nearby paragraph
+
+Image filename
+
+Parent section
+
+Previous sibling
+
+Next sibling
+
+Example:
+
+{
+  "title":"Home",
+  "heading":"Fresh Bread Daily",
+  "paragraph":"Family bakery since 1985.",
+  "filename":"bread.jpg"
+}
+

@@ -1,0 +1,155 @@
+Patch Generator
+Input
+
+<img src="bread.jpg">
+
+Output
+
+- <img src="bread.jpg">
+
++ <img
++ src="bread.jpg"
++ alt="Fresh artisan bread displayed in a bakery."
++>
+
+Dashboard
+Website
+
+Overall Score
+
+92/100
+
+----------------------
+
+Critical
+
+2
+
+Warnings
+
+14
+
+Passed
+
+187
+
+----------------------
+
+Missing Alt
+
+[Fix]
+
+Low Contrast
+
+[Fix]
+
+Buttons
+
+[Fix]
+
+Forms
+
+[Fix]
+
+Fix Screen
+Issue
+
+Missing alt text
+
+--------------------
+
+Current
+
+<img src="bread.jpg">
+
+--------------------
+
+Suggested
+
+<img
+src="bread.jpg"
+alt="Fresh artisan bread displayed in a bakery."
+>
+
+--------------------
+
+Why?
+
+Screen readers can now describe the image.
+
+Confidence
+
+96%
+
+[Approve]
+
+[Reject]
+
+Phase 2
+Add CMS integrations:
+
+WordPress plugin
+Shopify App
+Webflow API
+GitHub integration (create pull requests for code-based sites)
+Phase 3
+Continuous monitoring:
+
+Weekly scans
+Email summaries
+Accessibility regression detection
+Historical trend charts
+AI Opportunities
+Beyond generating fixes, the AI can:
+
+Rewrite vague link text ("Click here" → "View pricing")
+Suggest descriptive button labels
+Improve form instructions
+Flag likely decorative images
+Explain issues in plain language
+Estimate confidence for each suggestion
+Learn from user approvals to improve future recommendations
+API Design
+POST /scan
+
+{
+  "url":"https://example.com"
+}
+
+Returns
+
+{
+  "scanId":"abc123"
+}
+
+GET /scan/abc123
+
+Returns
+
+{
+  "status":"complete",
+  "score":91,
+  "issues":[]
+}
+
+Monetization
+Free: 1-page scan, basic fixes
+Pro ($29/month): Unlimited scans, AI fixes, exports, monitoring
+Agency ($199/month): Multi-site management, white-label reports, team features
+Enterprise: SSO, audit logs, custom policies, compliance reporting
+Success Metrics
+Time from scan to first approved fix
+Percentage of AI-generated fixes accepted
+Reduction in accessibility issues over time
+Improvement in WCAG conformance scores
+Customer retention and recurring scans
+Milestone Plan
+Week 1: URL scanning with Playwright + axe-core.
+Week 2: AI-generated fixes for alt text, labels, headings, and contrast.
+Week 3: Dashboard with review and approval workflow.
+Week 4: Export patches (HTML/React) and launch a private beta.
+Month 2: WordPress plugin and GitHub pull request integration.
+Month 3: Shopify integration, recurring scans, and billing.
+This roadmap gets a valuable product into users' hands quickly while leaving room to expand into a full "AI accessibility engineer."
+
+I'm happy to help build this end-to-end, starting with the repository setup, architecture, database schema, scanner, AI prompts, and deployment.

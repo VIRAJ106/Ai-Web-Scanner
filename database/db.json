@@ -1,0 +1,438 @@
+{
+  "websites": [
+    {
+      "id": "wjdbvlh",
+      "url": "https://youtube.com",
+      "created_at": "2026-08-09T17:11:43.510Z",
+      "owner_id": "demo-user"
+    },
+    {
+      "id": "c8o1eru",
+      "url": "https://www.youtube.com",
+      "created_at": "2026-08-09T17:11:55.659Z",
+      "owner_id": "demo-user"
+    },
+    {
+      "id": "vxo47fc",
+      "url": "https://codeforces.com",
+      "created_at": "2026-08-09T17:14:48.833Z",
+      "owner_id": "demo-user"
+    },
+    {
+      "id": "5yv6wui",
+      "url": "https://codeforces.com",
+      "created_at": "2026-08-09T17:22:32.642Z",
+      "owner_id": "demo-user"
+    }
+  ],
+  "pages": [
+    {
+      "id": "cj16h32",
+      "website_id": "wjdbvlh",
+      "url": "https://youtube.com",
+      "title": "Scanning..."
+    },
+    {
+      "id": "7x14qd0",
+      "website_id": "c8o1eru",
+      "url": "https://www.youtube.com",
+      "title": "Scanning..."
+    },
+    {
+      "id": "yckqlq1",
+      "website_id": "vxo47fc",
+      "url": "https://codeforces.com",
+      "title": "Scanning..."
+    },
+    {
+      "id": "ryl1d8t",
+      "website_id": "5yv6wui",
+      "url": "https://codeforces.com",
+      "title": "Scanning..."
+    }
+  ],
+  "issues": [
+    {
+      "id": "ufc4yqy",
+      "page_id": "cj16h32",
+      "type": "Images must have alternate text (Alt Text)",
+      "severity": "critical",
+      "selector": "main > section.hero > div.banner > img",
+      "html": "<img src=\"bread.jpg\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Fresh Bread Daily",
+        "paragraph": "Family bakery since 1985.",
+        "filename": "bread.jpg",
+        "parent_section": "section.hero",
+        "prev_sibling": "h1",
+        "next_sibling": "p"
+      },
+      "status": "open"
+    },
+    {
+      "id": "ijf20lz",
+      "page_id": "cj16h32",
+      "type": "Elements must have sufficient color contrast",
+      "severity": "warning",
+      "selector": "footer > div.contact > p",
+      "html": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "context": {
+        "title": "Home page",
+        "heading": "Contact Us",
+        "parent_section": "footer"
+      },
+      "status": "open"
+    },
+    {
+      "id": "4x5f63x",
+      "page_id": "cj16h32",
+      "type": "Buttons must have discernible text",
+      "severity": "critical",
+      "selector": "header > nav > div.actions > button.search",
+      "html": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "context": {
+        "title": "Home page",
+        "parent_section": "header > nav"
+      },
+      "status": "open"
+    },
+    {
+      "id": "lojvpbp",
+      "page_id": "cj16h32",
+      "type": "Form elements must have associated labels",
+      "severity": "warning",
+      "selector": "section.newsletter > form > input",
+      "html": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Stay Updated",
+        "parent_section": "section.newsletter"
+      },
+      "status": "open"
+    },
+    {
+      "id": "2sari9b",
+      "page_id": "7x14qd0",
+      "type": "Images must have alternate text (Alt Text)",
+      "severity": "critical",
+      "selector": "main > section.hero > div.banner > img",
+      "html": "<img src=\"bread.jpg\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Fresh Bread Daily",
+        "paragraph": "Family bakery since 1985.",
+        "filename": "bread.jpg",
+        "parent_section": "section.hero",
+        "prev_sibling": "h1",
+        "next_sibling": "p"
+      },
+      "status": "open"
+    },
+    {
+      "id": "gv4k6dz",
+      "page_id": "7x14qd0",
+      "type": "Elements must have sufficient color contrast",
+      "severity": "warning",
+      "selector": "footer > div.contact > p",
+      "html": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "context": {
+        "title": "Home page",
+        "heading": "Contact Us",
+        "parent_section": "footer"
+      },
+      "status": "open"
+    },
+    {
+      "id": "3s5z6yd",
+      "page_id": "7x14qd0",
+      "type": "Buttons must have discernible text",
+      "severity": "critical",
+      "selector": "header > nav > div.actions > button.search",
+      "html": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "context": {
+        "title": "Home page",
+        "parent_section": "header > nav"
+      },
+      "status": "open"
+    },
+    {
+      "id": "sritsoc",
+      "page_id": "7x14qd0",
+      "type": "Form elements must have associated labels",
+      "severity": "warning",
+      "selector": "section.newsletter > form > input",
+      "html": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Stay Updated",
+        "parent_section": "section.newsletter"
+      },
+      "status": "open"
+    },
+    {
+      "id": "ww73z2f",
+      "page_id": "yckqlq1",
+      "type": "Images must have alternate text (Alt Text)",
+      "severity": "critical",
+      "selector": "main > section.hero > div.banner > img",
+      "html": "<img src=\"bread.jpg\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Fresh Bread Daily",
+        "paragraph": "Family bakery since 1985.",
+        "filename": "bread.jpg",
+        "parent_section": "section.hero",
+        "prev_sibling": "h1",
+        "next_sibling": "p"
+      },
+      "status": "open"
+    },
+    {
+      "id": "g6ibeb8",
+      "page_id": "yckqlq1",
+      "type": "Elements must have sufficient color contrast",
+      "severity": "warning",
+      "selector": "footer > div.contact > p",
+      "html": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "context": {
+        "title": "Home page",
+        "heading": "Contact Us",
+        "parent_section": "footer"
+      },
+      "status": "open"
+    },
+    {
+      "id": "1oj4jec",
+      "page_id": "yckqlq1",
+      "type": "Buttons must have discernible text",
+      "severity": "critical",
+      "selector": "header > nav > div.actions > button.search",
+      "html": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "context": {
+        "title": "Home page",
+        "parent_section": "header > nav"
+      },
+      "status": "open"
+    },
+    {
+      "id": "fp2cznb",
+      "page_id": "yckqlq1",
+      "type": "Form elements must have associated labels",
+      "severity": "warning",
+      "selector": "section.newsletter > form > input",
+      "html": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Stay Updated",
+        "parent_section": "section.newsletter"
+      },
+      "status": "open"
+    },
+    {
+      "id": "to3kx4e",
+      "page_id": "ryl1d8t",
+      "type": "Images must have alternate text (Alt Text)",
+      "severity": "critical",
+      "selector": "main > section.hero > div.banner > img",
+      "html": "<img src=\"bread.jpg\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Fresh Bread Daily",
+        "paragraph": "Family bakery since 1985.",
+        "filename": "bread.jpg",
+        "parent_section": "section.hero",
+        "prev_sibling": "h1",
+        "next_sibling": "p"
+      },
+      "status": "open"
+    },
+    {
+      "id": "xg3wpye",
+      "page_id": "ryl1d8t",
+      "type": "Elements must have sufficient color contrast",
+      "severity": "warning",
+      "selector": "footer > div.contact > p",
+      "html": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "context": {
+        "title": "Home page",
+        "heading": "Contact Us",
+        "parent_section": "footer"
+      },
+      "status": "open"
+    },
+    {
+      "id": "23fwtgo",
+      "page_id": "ryl1d8t",
+      "type": "Buttons must have discernible text",
+      "severity": "critical",
+      "selector": "header > nav > div.actions > button.search",
+      "html": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "context": {
+        "title": "Home page",
+        "parent_section": "header > nav"
+      },
+      "status": "open"
+    },
+    {
+      "id": "wq0fpwi",
+      "page_id": "ryl1d8t",
+      "type": "Form elements must have associated labels",
+      "severity": "warning",
+      "selector": "section.newsletter > form > input",
+      "html": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "context": {
+        "title": "Home page",
+        "heading": "Stay Updated",
+        "parent_section": "section.newsletter"
+      },
+      "status": "open"
+    }
+  ],
+  "fixes": [
+    {
+      "id": "g3d52bc",
+      "issue_id": "ufc4yqy",
+      "old_code": "<img src=\"bread.jpg\">",
+      "new_code": "<img src=\"bread.jpg\" alt=\"Fresh artisan bread displayed in a bakery.\">",
+      "confidence": 96,
+      "reason": "Adds informative description for the bread display matching surrounding text context.",
+      "approved": null
+    },
+    {
+      "id": "qx4y9zk",
+      "issue_id": "ijf20lz",
+      "old_code": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "new_code": "<p style=\"color: #18181B; background-color: #FCFCFB; font-weight: 500;\">Call us at 555-0199</p>",
+      "confidence": 90,
+      "reason": "Adjusted text color and background contrast ratio to meet WCAG AA (4.5:1) standards.",
+      "approved": null
+    },
+    {
+      "id": "0qnsouz",
+      "issue_id": "4x5f63x",
+      "old_code": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "new_code": "<button class=\"btn btn-search\" aria-label=\"Perform action\"><svg>...</svg></button>",
+      "confidence": 88,
+      "reason": "Added an aria-label attributes to ensure accessibility description for screen readers.",
+      "approved": null
+    },
+    {
+      "id": "2i4e8u5",
+      "issue_id": "lojvpbp",
+      "old_code": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "new_code": "<label for=\"input-field\" class=\"sr-only\">Join newsletter</label>\n<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "confidence": 92,
+      "reason": "Prepend a screen-reader-only label matched to the input's placeholder/id context.",
+      "approved": null
+    },
+    {
+      "id": "z33uhe9",
+      "issue_id": "2sari9b",
+      "old_code": "<img src=\"bread.jpg\">",
+      "new_code": "<img src=\"bread.jpg\" alt=\"Fresh artisan bread displayed in a bakery.\">",
+      "confidence": 96,
+      "reason": "Adds informative description for the bread display matching surrounding text context.",
+      "approved": null
+    },
+    {
+      "id": "o6nea6u",
+      "issue_id": "gv4k6dz",
+      "old_code": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "new_code": "<p style=\"color: #18181B; background-color: #FCFCFB; font-weight: 500;\">Call us at 555-0199</p>",
+      "confidence": 90,
+      "reason": "Adjusted text color and background contrast ratio to meet WCAG AA (4.5:1) standards.",
+      "approved": null
+    },
+    {
+      "id": "dnt6204",
+      "issue_id": "3s5z6yd",
+      "old_code": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "new_code": "<button class=\"btn btn-search\" aria-label=\"Perform action\"><svg>...</svg></button>",
+      "confidence": 88,
+      "reason": "Added an aria-label attributes to ensure accessibility description for screen readers.",
+      "approved": null
+    },
+    {
+      "id": "5en0maf",
+      "issue_id": "sritsoc",
+      "old_code": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "new_code": "<label for=\"input-field\" class=\"sr-only\">Join newsletter</label>\n<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "confidence": 92,
+      "reason": "Prepend a screen-reader-only label matched to the input's placeholder/id context.",
+      "approved": null
+    },
+    {
+      "id": "81z3hrh",
+      "issue_id": "ww73z2f",
+      "old_code": "<img src=\"bread.jpg\">",
+      "new_code": "<img src=\"bread.jpg\" alt=\"Fresh artisan bread displayed in a bakery.\">",
+      "confidence": 96,
+      "reason": "Adds informative description for the bread display matching surrounding text context.",
+      "approved": null
+    },
+    {
+      "id": "71g6kgj",
+      "issue_id": "g6ibeb8",
+      "old_code": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "new_code": "<p style=\"color: #18181B; background-color: #FCFCFB; font-weight: 500;\">Call us at 555-0199</p>",
+      "confidence": 90,
+      "reason": "Adjusted text color and background contrast ratio to meet WCAG AA (4.5:1) standards.",
+      "approved": null
+    },
+    {
+      "id": "g4djesn",
+      "issue_id": "1oj4jec",
+      "old_code": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "new_code": "<button class=\"btn btn-search\" aria-label=\"Perform action\"><svg>...</svg></button>",
+      "confidence": 88,
+      "reason": "Added an aria-label attributes to ensure accessibility description for screen readers.",
+      "approved": null
+    },
+    {
+      "id": "36sf77d",
+      "issue_id": "fp2cznb",
+      "old_code": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "new_code": "<label for=\"input-field\" class=\"sr-only\">Join newsletter</label>\n<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "confidence": 92,
+      "reason": "Prepend a screen-reader-only label matched to the input's placeholder/id context.",
+      "approved": null
+    },
+    {
+      "id": "1omyv02",
+      "issue_id": "to3kx4e",
+      "old_code": "<img src=\"bread.jpg\">",
+      "new_code": "<img src=\"bread.jpg\" alt=\"Fresh artisan bread displayed in a bakery.\">",
+      "confidence": 96,
+      "reason": "Adds informative description for the bread display matching surrounding text context.",
+      "approved": null
+    },
+    {
+      "id": "c14mnn4",
+      "issue_id": "xg3wpye",
+      "old_code": "<p style=\"color: #71717A; background-color: #F3F4F6;\">Call us at 555-0199</p>",
+      "new_code": "<p style=\"color: #18181B; background-color: #FCFCFB; font-weight: 500;\">Call us at 555-0199</p>",
+      "confidence": 90,
+      "reason": "Adjusted text color and background contrast ratio to meet WCAG AA (4.5:1) standards.",
+      "approved": null
+    },
+    {
+      "id": "1mosg7b",
+      "issue_id": "23fwtgo",
+      "old_code": "<button class=\"btn btn-search\"><svg>...</svg></button>",
+      "new_code": "<button class=\"btn btn-search\" aria-label=\"Perform action\"><svg>...</svg></button>",
+      "confidence": 88,
+      "reason": "Added an aria-label attributes to ensure accessibility description for screen readers.",
+      "approved": null
+    },
+    {
+      "id": "niw8s98",
+      "issue_id": "wq0fpwi",
+      "old_code": "<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "new_code": "<label for=\"input-field\" class=\"sr-only\">Join newsletter</label>\n<input type=\"email\" name=\"email\" placeholder=\"Join newsletter\">",
+      "confidence": 92,
+      "reason": "Prepend a screen-reader-only label matched to the input's placeholder/id context.",
+      "approved": null
+    }
+  ]
+}
