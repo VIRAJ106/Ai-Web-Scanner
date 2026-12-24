@@ -19,6 +19,7 @@ export async function GET(
     if (website.status === "scanning" || website.status === "failed") {
       return NextResponse.json({
         status: website.status,
+        mode: website.mode,
         websiteUrl: website.url,
         pageTitle: "",
         score: 100,
@@ -53,6 +54,7 @@ export async function GET(
 
     return NextResponse.json({
       status: "complete",
+      mode: website.mode,
       websiteUrl: website.url,
       pageTitle: page.title,
       score,

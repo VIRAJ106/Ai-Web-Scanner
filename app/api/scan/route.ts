@@ -28,6 +28,7 @@ export async function POST(request: Request) {
       created_at: new Date().toISOString(),
       owner_id: "demo-user",
       status: "scanning",
+      mode: process.env.SCAN_DEMO_MODE === "true" ? "demo" : "live",
     });
 
     void runScan(targetUrl, scanId).then(result => {

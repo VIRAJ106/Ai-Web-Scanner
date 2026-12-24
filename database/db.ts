@@ -9,6 +9,7 @@ export interface Website {
   owner_id: string;
   // Older saved scans lack this property and are treated as complete.
   status?: "scanning" | "complete" | "failed";
+  mode?: "live" | "demo";
 }
 
 export interface Page {

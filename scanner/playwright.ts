@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium, type Browser } from "playwright";
 import fs from "fs";
 import path from "path";
 import { db, Issue, Page } from "@/database/db";
@@ -28,8 +28,14 @@ export async function runScan(targetUrl: string, scanId: string): Promise<ScanRe
   };
   db.addPage(page);
 
+  // Only explicit demo mode should generate synthetic findings.
+  if (process.env.SCAN_DEMO_MODE === "true") {
+    return getSimulatedScan(targetUrl, scanId, pageId);
+  }
+
+  let browser: Browser | undefined;
   try {
-    const browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
       userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -198,8 +204,6 @@ export async function runScan(targetUrl: string, scanId: string): Promise<ScanRe
       }
     }
 
-    await browser.close();
-
     // Ensure score doesn't drop below 0
     totalScore = Math.max(0, totalScore);
 
@@ -212,9 +216,12 @@ export async function runScan(targetUrl: string, scanId: string): Promise<ScanRe
       issues: issuesToInsert,
     };
 
-  } catch (error) {
-    console.error(`[Scanner] Playwright scan failed for ${targetUrl}:`, error);
-    return getSimulatedScan(targetUrl, scanId, websiteId, pageId);
+  } finally {
+    if (browser) {
+      await browser.close().catch(error => {
+        console.warn("[Scanner] Failed to close browser:", error);
+      });
+    }
   }
 }
 
@@ -228,7 +235,7 @@ function extractFilenameFromHtml(html: string): string | null {
 }
 
 // Generates high-quality mock database entries for demos/simulations when running locally or headless tests
-async function getSimulatedScan(targetUrl: string, scanId: string, websiteId: string, pageId: string): Promise<ScanResult> {
+async function getSimulatedScan(targetUrl: string, scanId: string, pageId: string): Promise<ScanResult> {
   const isBakery = targetUrl.includes("bakery") || targetUrl.includes("bread") || targetUrl.includes("example.com");
   
   // Set website page title
@@ -323,7 +330,8 @@ async function getSimulatedScan(targetUrl: string, scanId: string, websiteId: st
   return {
     scanId,
     websiteUrl: targetUrl,
-    score: 92,
+    score: Math.max(0, 100 - insertedIssues.reduce((penalty, issue) =>
+      penalty + (issue.severity === "critical" ? 10 : issue.severity === "warning" ? 2 : 0), 0)),
     issues: insertedIssues,
   };
 }

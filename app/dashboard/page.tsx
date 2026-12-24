@@ -38,6 +38,7 @@ interface Issue {
 
 interface ScanData {
   status: "pending" | "scanning" | "complete" | "failed";
+  mode?: "live" | "demo";
   websiteUrl: string;
   pageTitle: string;
   score: number;
@@ -312,6 +313,10 @@ export default function Dashboard() {
               )}
 
               {/* Stats overview */}
+              {scanData?.mode === "demo" && (
+                <p role="status">Demo mode: synthetic findings, not a real website audit.</p>
+              )}
+
               {scanData?.status === "failed" && (
                 <p role="alert">Scan failed. Check the server logs and try again.</p>
               )}
