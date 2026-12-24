@@ -50,6 +50,7 @@ export default function Dashboard() {
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
   const [scanData, setScanData] = useState<ScanData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [startError, setStartError] = useState("");
   const [scanningStatus, setScanningStatus] = useState<string>("");
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
   const [recentScans, setRecentScans] = useState<any[]>([]);
@@ -146,6 +147,8 @@ export default function Dashboard() {
     if (!urlInput.trim()) return;
 
     setLoading(true);
+    setStartError("");
+    setActiveScanId(null);
     setScanData(null);
     setSelectedIssue(null);
     setScanningStatus("Enqueuing website...");
@@ -167,10 +170,13 @@ export default function Dashboard() {
           score: 100,
           issues: []
         });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setStartError(data.error || "Failed to start scan.");
       }
     } catch (err) {
       console.error("Failed to start scan:", err);
-      setScanningStatus("Failed to initiate scan.");
+      setStartError("Failed to initiate scan.");
     } finally {
       setLoading(false);
     }
@@ -313,6 +319,8 @@ export default function Dashboard() {
               )}
 
               {/* Stats overview */}
+              {startError && <p role="alert">{startError}</p>}
+
               {scanData?.mode === "demo" && (
                 <p role="status">Demo mode: synthetic findings, not a real website audit.</p>
               )}

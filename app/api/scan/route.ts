@@ -2,21 +2,20 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/database/db";
 import { runScan } from "@/scanner/playwright";
+import { normalizeScanUrl } from "@/scanner/scan-url";
 
 // POST /api/scan - triggers website scan
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { url } = body;
-
-    if (!url) {
-      return NextResponse.json({ error: "URL is required" }, { status: 400 });
-    }
-
-    // Add HTTP prefix if missing
-    let targetUrl = url.trim();
-    if (!/^https?:\/\//i.test(targetUrl)) {
-      targetUrl = `https://${targetUrl}`;
+    let targetUrl: string;
+    try {
+      const body = await request.json();
+      targetUrl = normalizeScanUrl(body?.url);
+    } catch {
+      return NextResponse.json(
+        { error: "Enter a valid HTTP or HTTPS website URL without credentials" },
+        { status: 400 }
+      );
     }
 
     // Persist a single ID before starting the background job so polling
