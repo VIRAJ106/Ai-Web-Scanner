@@ -7,6 +7,8 @@ export interface Website {
   url: string;
   created_at: string;
   owner_id: string;
+  // Older saved scans lack this property and are treated as complete.
+  status?: "scanning" | "complete" | "failed";
 }
 
 export interface Page {
@@ -102,6 +104,15 @@ export const db = {
     return website;
   },
 
+  updateWebsiteStatus: (id: string, status: NonNullable<Website["status"]>) => {
+    const store = readDb();
+    const website = store.websites.find((site) => site.id === id);
+    if (!website) return null;
+    website.status = status;
+    writeDb(store);
+    return website;
+  },
+
   // Pages
   getPages: () => readDb().pages,
   getPagesByWebsite: (websiteId: string) => readDb().pages.filter((p) => p.website_id === websiteId),
@@ -109,6 +120,15 @@ export const db = {
   addPage: (page: Page) => {
     const store = readDb();
     store.pages.push(page);
+    writeDb(store);
+    return page;
+  },
+
+  updatePageTitle: (id: string, title: string) => {
+    const store = readDb();
+    const page = store.pages.find((entry) => entry.id === id);
+    if (!page) return null;
+    page.title = title;
     writeDb(store);
     return page;
   },

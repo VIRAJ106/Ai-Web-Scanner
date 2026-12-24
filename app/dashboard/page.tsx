@@ -101,7 +101,7 @@ export default function Dashboard() {
 
   // Poll for scanning completion
   useEffect(() => {
-    if (!activeScanId || scanData?.status === "complete") return;
+    if (!activeScanId || scanData?.status === "complete" || scanData?.status === "failed") return;
 
     let intervalId: NodeJS.Timeout;
 
@@ -112,7 +112,7 @@ export default function Dashboard() {
           const data = await res.json();
           setScanData(data);
           
-          if (data.status === "complete") {
+          if (data.status === "complete" || data.status === "failed") {
             clearInterval(intervalId);
             fetchRecentScans();
             if (data.issues && data.issues.length > 0) {
@@ -312,6 +312,10 @@ export default function Dashboard() {
               )}
 
               {/* Stats overview */}
+              {scanData?.status === "failed" && (
+                <p role="alert">Scan failed. Check the server logs and try again.</p>
+              )}
+
               {scanData?.status === "complete" && (
                 <div className="card" style={{ padding: "1.5rem" }}>
                   

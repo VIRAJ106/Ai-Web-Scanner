@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/database/db";
 import { runScan } from "@/scanner/playwright";
@@ -18,22 +19,23 @@ export async function POST(request: Request) {
       targetUrl = `https://${targetUrl}`;
     }
 
-    // Fast generation: Run scan
-    // We'll kick it off in the background and return the ID immediately
-    // Wait, let's create a temporary scanning record so the status endpoint knows it's running
-    const scanId = Math.random().toString(36).substring(2, 9);
-    
-    // We can run the scanner. To keep the demo fast and interactive,
-    // we'll run it. Since we have a fallback simulated mode, it executes very fast (under 1-2s).
-    // Let's run it synchronously or trigger in background.
-    // Kicking it off in the background allows the loading state to render nicely in the UI.
-    console.log(`[API] Enqueuing scan ${scanId} for: ${targetUrl}`);
-    
-    // Background run
-    runScan(targetUrl).then(result => {
-      console.log(`[API] Scan ${scanId} completed with score: ${result.score}`);
+    // Persist a single ID before starting the background job so polling
+    // always refers to the same record as the scanner.
+    const scanId = randomUUID();
+    db.addWebsite({
+      id: scanId,
+      url: targetUrl,
+      created_at: new Date().toISOString(),
+      owner_id: "demo-user",
+      status: "scanning",
+    });
+
+    void runScan(targetUrl, scanId).then(result => {
+      db.updateWebsiteStatus(scanId, "complete");
+      console.log("[API] Scan completed:", scanId, result.score);
     }).catch(err => {
-      console.error(`[API] Scan ${scanId} failed:`, err);
+      console.error("[API] Scan failed:", scanId, err);
+      db.updateWebsiteStatus(scanId, "failed");
     });
 
     return NextResponse.json({ scanId });

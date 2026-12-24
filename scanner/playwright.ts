@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import fs from "fs";
 import path from "path";
-import { db, Issue, Page, Website } from "@/database/db";
+import { db, Issue, Page } from "@/database/db";
 import { generateFix } from "@/ai/generateFix";
 
 // We'll require axe-core dynamically or embed the script to inject into Playwright.
@@ -15,19 +15,9 @@ export interface ScanResult {
   issues: any[];
 }
 
-export async function runScan(targetUrl: string): Promise<ScanResult> {
-  console.log(`[Scanner] Initializing scan for ${targetUrl}`);
-  
-  const scanId = Math.random().toString(36).substring(2, 9);
+export async function runScan(targetUrl: string, scanId: string): Promise<ScanResult> {
+  console.log("[Scanner] Initializing scan", scanId);
   const websiteId = scanId;
-  
-  const website: Website = {
-    id: websiteId,
-    url: targetUrl,
-    created_at: new Date().toISOString(),
-    owner_id: "demo-user",
-  };
-  db.addWebsite(website);
 
   const pageId = Math.random().toString(36).substring(2, 9);
   const page: Page = {
@@ -58,12 +48,7 @@ export async function runScan(targetUrl: string): Promise<ScanResult> {
     page.title = pageTitle;
     console.log(`[Scanner] Page loaded: "${pageTitle}"`);
     
-    // Update title in database
-    const allDb = db.getPages();
-    const idx = allDb.findIndex(p => p.id === pageId);
-    if (idx !== -1) {
-      allDb[idx].title = pageTitle;
-    }
+    db.updatePageTitle(pageId, pageTitle);
 
     // Inject axe-core
     const axeSource = fs.readFileSync(AXE_SOURCE_PATH, "utf8");
@@ -248,15 +233,7 @@ async function getSimulatedScan(targetUrl: string, scanId: string, websiteId: st
   
   // Set website page title
   const title = isBakery ? "Home - Fresh Bread Bakery" : "Home page";
-  const page = db.getPages().find(p => p.id === pageId);
-  if (page) {
-    page.title = title;
-    const allDb = db.getPages();
-    const idx = allDb.findIndex(p => p.id === pageId);
-    if (idx !== -1) {
-      allDb[idx].title = title;
-    }
-  }
+  db.updatePageTitle(pageId, title);
 
   // Create standard mock violations
   const mockIssues: Omit<Issue, "id">[] = [
