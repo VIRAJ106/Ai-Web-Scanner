@@ -291,15 +291,19 @@ export default function Dashboard() {
                           <strong style={{ fontSize: "0.9rem", display: "block" }}>{site.url.replace(/^https?:\/\//i, "")}</strong>
                           <span style={{ fontSize: "0.7rem", color: "var(--slate)" }}>
                             {new Date(site.created_at).toLocaleDateString()}
+                            {site.mode === "demo" ? " / Demo" : ""}
                           </span>
                         </div>
                         <span style={{
                           fontFamily: "var(--font-mono)",
                           fontSize: "0.85rem",
                           fontWeight: 600,
-                          color: site.score > 90 ? "var(--success-green)" : "var(--warning-amber)"
+                          color: site.status === "failed" || site.score === null
+                            ? "var(--slate)"
+                            : site.score > 90 ? "var(--success-green)" : "var(--warning-amber)"
                         }}>
-                          {site.score}/100
+                          {site.status === "failed" ? "Failed" :
+                            site.status === "scanning" ? "Scanning" : site.score + "/100"}
                         </span>
                       </button>
                     ))}

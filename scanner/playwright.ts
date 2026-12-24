@@ -89,13 +89,8 @@ export async function runScan(targetUrl: string, scanId: string): Promise<ScanRe
 
     for (const v of violations) {
       const severity = v.impact === "critical" || v.impact === "serious" ? "critical" : "warning";
-      if (severity === "critical") {
-        totalScore -= 10;
-      } else {
-        totalScore -= 2;
-      }
-
       for (const node of v.nodes) {
+        totalScore -= severity === "critical" ? 10 : 2;
         const issueId = Math.random().toString(36).substring(2, 9);
         const htmlElement = node.html;
         const selector = node.target.join(" > ");

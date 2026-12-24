@@ -71,7 +71,9 @@ export async function GET() {
         id: w.id,
         url: w.url,
         created_at: w.created_at,
-        score,
+        status: w.status ?? "complete",
+        mode: w.mode,
+        score: w.status === "scanning" || w.status === "failed" ? null : score,
         critical: criticalCount,
         warning: warningCount,
         passed: passedCount
