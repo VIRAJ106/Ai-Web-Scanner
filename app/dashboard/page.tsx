@@ -38,6 +38,7 @@ interface Issue {
 
 interface ScanData {
   status: "pending" | "scanning" | "complete" | "failed";
+  mode?: "live" | "demo";
   websiteUrl: string;
   pageTitle: string;
   score: number;
@@ -49,6 +50,7 @@ export default function Dashboard() {
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
   const [scanData, setScanData] = useState<ScanData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [startError, setStartError] = useState("");
   const [scanningStatus, setScanningStatus] = useState<string>("");
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
   const [recentScans, setRecentScans] = useState<any[]>([]);
@@ -101,7 +103,7 @@ export default function Dashboard() {
 
   // Poll for scanning completion
   useEffect(() => {
-    if (!activeScanId || scanData?.status === "complete") return;
+    if (!activeScanId || scanData?.status === "complete" || scanData?.status === "failed") return;
 
     let intervalId: NodeJS.Timeout;
 
@@ -112,7 +114,7 @@ export default function Dashboard() {
           const data = await res.json();
           setScanData(data);
           
-          if (data.status === "complete") {
+          if (data.status === "complete" || data.status === "failed") {
             clearInterval(intervalId);
             fetchRecentScans();
             if (data.issues && data.issues.length > 0) {
@@ -145,6 +147,8 @@ export default function Dashboard() {
     if (!urlInput.trim()) return;
 
     setLoading(true);
+    setStartError("");
+    setActiveScanId(null);
     setScanData(null);
     setSelectedIssue(null);
     setScanningStatus("Enqueuing website...");
@@ -166,10 +170,13 @@ export default function Dashboard() {
           score: 100,
           issues: []
         });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setStartError(data.error || "Failed to start scan.");
       }
     } catch (err) {
       console.error("Failed to start scan:", err);
-      setScanningStatus("Failed to initiate scan.");
+      setStartError("Failed to initiate scan.");
     } finally {
       setLoading(false);
     }
@@ -284,15 +291,19 @@ export default function Dashboard() {
                           <strong style={{ fontSize: "0.9rem", display: "block" }}>{site.url.replace(/^https?:\/\//i, "")}</strong>
                           <span style={{ fontSize: "0.7rem", color: "var(--slate)" }}>
                             {new Date(site.created_at).toLocaleDateString()}
+                            {site.mode === "demo" ? " / Demo" : ""}
                           </span>
                         </div>
                         <span style={{
                           fontFamily: "var(--font-mono)",
                           fontSize: "0.85rem",
                           fontWeight: 600,
-                          color: site.score > 90 ? "var(--success-green)" : "var(--warning-amber)"
+                          color: site.status === "failed" || site.score === null
+                            ? "var(--slate)"
+                            : site.score > 90 ? "var(--success-green)" : "var(--warning-amber)"
                         }}>
-                          {site.score}/100
+                          {site.status === "failed" ? "Failed" :
+                            site.status === "scanning" ? "Scanning" : site.score + "/100"}
                         </span>
                       </button>
                     ))}
@@ -312,6 +323,16 @@ export default function Dashboard() {
               )}
 
               {/* Stats overview */}
+              {startError && <p role="alert">{startError}</p>}
+
+              {scanData?.mode === "demo" && (
+                <p role="status">Demo mode: synthetic findings, not a real website audit.</p>
+              )}
+
+              {scanData?.status === "failed" && (
+                <p role="alert">Scan failed. Check the server logs and try again.</p>
+              )}
+
               {scanData?.status === "complete" && (
                 <div className="card" style={{ padding: "1.5rem" }}>
                   

@@ -1,7 +1,7 @@
-import { chromium } from "playwright";
+import { chromium, type Browser } from "playwright";
 import fs from "fs";
 import path from "path";
-import { db, Issue, Page, Website } from "@/database/db";
+import { db, Issue, Page } from "@/database/db";
 import { generateFix } from "@/ai/generateFix";
 
 // We'll require axe-core dynamically or embed the script to inject into Playwright.
@@ -15,19 +15,9 @@ export interface ScanResult {
   issues: any[];
 }
 
-export async function runScan(targetUrl: string): Promise<ScanResult> {
-  console.log(`[Scanner] Initializing scan for ${targetUrl}`);
-  
-  const scanId = Math.random().toString(36).substring(2, 9);
+export async function runScan(targetUrl: string, scanId: string): Promise<ScanResult> {
+  console.log("[Scanner] Initializing scan", scanId);
   const websiteId = scanId;
-  
-  const website: Website = {
-    id: websiteId,
-    url: targetUrl,
-    created_at: new Date().toISOString(),
-    owner_id: "demo-user",
-  };
-  db.addWebsite(website);
 
   const pageId = Math.random().toString(36).substring(2, 9);
   const page: Page = {
@@ -38,8 +28,14 @@ export async function runScan(targetUrl: string): Promise<ScanResult> {
   };
   db.addPage(page);
 
+  // Only explicit demo mode should generate synthetic findings.
+  if (process.env.SCAN_DEMO_MODE === "true") {
+    return getSimulatedScan(targetUrl, scanId, pageId);
+  }
+
+  let browser: Browser | undefined;
   try {
-    const browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
       userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -58,12 +54,7 @@ export async function runScan(targetUrl: string): Promise<ScanResult> {
     page.title = pageTitle;
     console.log(`[Scanner] Page loaded: "${pageTitle}"`);
     
-    // Update title in database
-    const allDb = db.getPages();
-    const idx = allDb.findIndex(p => p.id === pageId);
-    if (idx !== -1) {
-      allDb[idx].title = pageTitle;
-    }
+    db.updatePageTitle(pageId, pageTitle);
 
     // Inject axe-core
     const axeSource = fs.readFileSync(AXE_SOURCE_PATH, "utf8");
@@ -98,13 +89,8 @@ export async function runScan(targetUrl: string): Promise<ScanResult> {
 
     for (const v of violations) {
       const severity = v.impact === "critical" || v.impact === "serious" ? "critical" : "warning";
-      if (severity === "critical") {
-        totalScore -= 10;
-      } else {
-        totalScore -= 2;
-      }
-
       for (const node of v.nodes) {
+        totalScore -= severity === "critical" ? 10 : 2;
         const issueId = Math.random().toString(36).substring(2, 9);
         const htmlElement = node.html;
         const selector = node.target.join(" > ");
@@ -213,8 +199,6 @@ export async function runScan(targetUrl: string): Promise<ScanResult> {
       }
     }
 
-    await browser.close();
-
     // Ensure score doesn't drop below 0
     totalScore = Math.max(0, totalScore);
 
@@ -227,9 +211,12 @@ export async function runScan(targetUrl: string): Promise<ScanResult> {
       issues: issuesToInsert,
     };
 
-  } catch (error) {
-    console.error(`[Scanner] Playwright scan failed for ${targetUrl}:`, error);
-    return getSimulatedScan(targetUrl, scanId, websiteId, pageId);
+  } finally {
+    if (browser) {
+      await browser.close().catch(error => {
+        console.warn("[Scanner] Failed to close browser:", error);
+      });
+    }
   }
 }
 
@@ -243,20 +230,12 @@ function extractFilenameFromHtml(html: string): string | null {
 }
 
 // Generates high-quality mock database entries for demos/simulations when running locally or headless tests
-async function getSimulatedScan(targetUrl: string, scanId: string, websiteId: string, pageId: string): Promise<ScanResult> {
+async function getSimulatedScan(targetUrl: string, scanId: string, pageId: string): Promise<ScanResult> {
   const isBakery = targetUrl.includes("bakery") || targetUrl.includes("bread") || targetUrl.includes("example.com");
   
   // Set website page title
   const title = isBakery ? "Home - Fresh Bread Bakery" : "Home page";
-  const page = db.getPages().find(p => p.id === pageId);
-  if (page) {
-    page.title = title;
-    const allDb = db.getPages();
-    const idx = allDb.findIndex(p => p.id === pageId);
-    if (idx !== -1) {
-      allDb[idx].title = title;
-    }
-  }
+  db.updatePageTitle(pageId, title);
 
   // Create standard mock violations
   const mockIssues: Omit<Issue, "id">[] = [
@@ -346,7 +325,8 @@ async function getSimulatedScan(targetUrl: string, scanId: string, websiteId: st
   return {
     scanId,
     websiteUrl: targetUrl,
-    score: 92,
+    score: Math.max(0, 100 - insertedIssues.reduce((penalty, issue) =>
+      penalty + (issue.severity === "critical" ? 10 : issue.severity === "warning" ? 2 : 0), 0)),
     issues: insertedIssues,
   };
 }

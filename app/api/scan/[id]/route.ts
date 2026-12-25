@@ -16,6 +16,17 @@ export async function GET(
       return NextResponse.json({ status: "pending", score: 100, issues: [] });
     }
 
+    if (website.status === "scanning" || website.status === "failed") {
+      return NextResponse.json({
+        status: website.status,
+        mode: website.mode,
+        websiteUrl: website.url,
+        pageTitle: "",
+        score: 100,
+        issues: [],
+      });
+    }
+
     const pages = db.getPagesByWebsite(id);
     if (pages.length === 0) {
       return NextResponse.json({ status: "scanning", score: 100, issues: [] });
@@ -43,6 +54,7 @@ export async function GET(
 
     return NextResponse.json({
       status: "complete",
+      mode: website.mode,
       websiteUrl: website.url,
       pageTitle: page.title,
       score,

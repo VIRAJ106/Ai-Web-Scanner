@@ -1,39 +1,41 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/database/db";
 import { runScan } from "@/scanner/playwright";
+import { normalizeScanUrl } from "@/scanner/scan-url";
 
 // POST /api/scan - triggers website scan
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { url } = body;
-
-    if (!url) {
-      return NextResponse.json({ error: "URL is required" }, { status: 400 });
+    let targetUrl: string;
+    try {
+      const body = await request.json();
+      targetUrl = normalizeScanUrl(body?.url);
+    } catch {
+      return NextResponse.json(
+        { error: "Enter a valid HTTP or HTTPS website URL without credentials" },
+        { status: 400 }
+      );
     }
 
-    // Add HTTP prefix if missing
-    let targetUrl = url.trim();
-    if (!/^https?:\/\//i.test(targetUrl)) {
-      targetUrl = `https://${targetUrl}`;
-    }
+    // Persist a single ID before starting the background job so polling
+    // always refers to the same record as the scanner.
+    const scanId = randomUUID();
+    db.addWebsite({
+      id: scanId,
+      url: targetUrl,
+      created_at: new Date().toISOString(),
+      owner_id: "demo-user",
+      status: "scanning",
+      mode: process.env.SCAN_DEMO_MODE === "true" ? "demo" : "live",
+    });
 
-    // Fast generation: Run scan
-    // We'll kick it off in the background and return the ID immediately
-    // Wait, let's create a temporary scanning record so the status endpoint knows it's running
-    const scanId = Math.random().toString(36).substring(2, 9);
-    
-    // We can run the scanner. To keep the demo fast and interactive,
-    // we'll run it. Since we have a fallback simulated mode, it executes very fast (under 1-2s).
-    // Let's run it synchronously or trigger in background.
-    // Kicking it off in the background allows the loading state to render nicely in the UI.
-    console.log(`[API] Enqueuing scan ${scanId} for: ${targetUrl}`);
-    
-    // Background run
-    runScan(targetUrl).then(result => {
-      console.log(`[API] Scan ${scanId} completed with score: ${result.score}`);
+    void runScan(targetUrl, scanId).then(result => {
+      db.updateWebsiteStatus(scanId, "complete");
+      console.log("[API] Scan completed:", scanId, result.score);
     }).catch(err => {
-      console.error(`[API] Scan ${scanId} failed:`, err);
+      console.error("[API] Scan failed:", scanId, err);
+      db.updateWebsiteStatus(scanId, "failed");
     });
 
     return NextResponse.json({ scanId });
@@ -69,7 +71,9 @@ export async function GET() {
         id: w.id,
         url: w.url,
         created_at: w.created_at,
-        score,
+        status: w.status ?? "complete",
+        mode: w.mode,
+        score: w.status === "scanning" || w.status === "failed" ? null : score,
         critical: criticalCount,
         warning: warningCount,
         passed: passedCount
