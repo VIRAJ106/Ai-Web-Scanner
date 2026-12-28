@@ -31,7 +31,7 @@ export default function Home() {
                   fixed with context.
                 </h1>
                 <p className="text-muted" style={{ fontSize: "1.15rem", maxWidth: "480px", margin: 0 }}>
-                  Your website isn't just HTML. Our AI understands what every element means before generating production-ready accessibility fixes.
+                  Review accessibility findings with page context and suggested patches you can verify before applying.
                 </p>
                 <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
                   <Link href="/dashboard" className="btn btn-primary">
@@ -228,7 +228,7 @@ export default function Home() {
                 </span>
                 <h2 style={{ fontSize: "2rem", margin: 0 }}>Developer Dashboard</h2>
                 <p className="text-muted" style={{ fontSize: "1.05rem", margin: 0 }}>
-                  Manage multiple domains, track accessibility score trends, and inspect issues page by page. Approve fixes individually or export pull requests instantly.
+                  Review previous page audits, inspect findings, and approve suggested HTML or React snippets for manual integration.
                 </p>
                 <div>
                   <Link href="/dashboard" className="btn btn-secondary">
@@ -333,7 +333,7 @@ export default function Home() {
                 <CheckCircle size={18} style={{ color: "var(--success-green)", flexShrink: 0, marginTop: "0.25rem" }} />
                 <div>
                   <h5 style={{ fontWeight: 600, fontSize: "1.05rem", fontFamily: "var(--font-serif)", marginBottom: "0.25rem" }}>Confidence Estimator</h5>
-                  <p style={{ fontSize: "0.95rem", color: "var(--slate)", margin: 0 }}>Calculates reliability bounds for every suggestion, allowing developers to auto-approve high-confidence patches.</p>
+                  <p style={{ fontSize: "0.95rem", color: "var(--slate)", margin: 0 }}>Displays an estimated confidence value for suggestions. Developers still need to review and test each patch.</p>
                 </div>
               </div>
 

@@ -121,16 +121,7 @@ export default function Dashboard() {
               setSelectedIssue(data.issues[0]);
             }
           } else {
-            // Cycle through status strings for visual feedback
-            const statuses = [
-              "Initializing crawler...",
-              "Loading Playwright head...",
-              "Auditing WCAG rules (axe-core)...",
-              "Assembling context graph...",
-              "Generating AI patches..."
-            ];
-            const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-            setScanningStatus(randomStatus);
+            setScanningStatus("Waiting for the audit to finish...");
           }
         }
       } catch (err) {
@@ -205,7 +196,7 @@ export default function Dashboard() {
   // Helper counters
   const criticalIssuesCount = scanData?.issues.filter(i => i.severity === "critical" && i.status === "open").length || 0;
   const warningIssuesCount = scanData?.issues.filter(i => i.severity === "warning" && i.status === "open").length || 0;
-  const resolvedIssuesCount = scanData?.issues.filter(i => i.status === "resolved").length || 0;
+  const approvedFixesCount = scanData?.issues.filter(i => i.fix?.approved === true).length || 0;
 
   return (
     <>
@@ -217,9 +208,9 @@ export default function Dashboard() {
           {/* Header & Trigger Scan Input */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "2rem", marginBottom: "3rem" }}>
             <div>
-              <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", margin: 0 }}>Compliance Dashboard</h2>
+              <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", margin: 0 }}>Accessibility Audit Dashboard</h2>
               <p className="text-muted" style={{ fontSize: "0.95rem", margin: "0.25rem 0 0 0" }}>
-                Scan, review, and export production-ready accessibility patches.
+                Scan pages, review suggested accessibility patches, and export them for manual verification.
               </p>
             </div>
             
@@ -346,26 +337,28 @@ export default function Dashboard() {
                       </a>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", border: "1px solid var(--border-color)", padding: "0.6rem 1rem", borderRadius: "6px", backgroundColor: "var(--surface)" }}>
-                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--slate)", textTransform: "uppercase" }}>WCAG SCORE</span>
+                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--slate)", textTransform: "uppercase" }}>AUDIT SCORE</span>
                       <span style={{ fontFamily: "var(--font-mono)", fontSize: "1.5rem", fontWeight: 600, color: scanData.score !== null && scanData.score > 90 ? "var(--success-green)" : "var(--warning-amber)" }}>
                         {scanData.score === null ? "Unavailable" : scanData.score + "/100"}
                       </span>
                     </div>
                   </div>
 
+                  <p className="text-muted" style={{ fontSize: "0.8rem" }}>This score is a heuristic from automated findings, not WCAG certification. Approving a suggestion does not change the original audit score.</p>
+
                   {/* Summary Counters */}
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem", marginBottom: "1.5rem" }}>
                     <div className="card-surface" style={{ padding: "0.75rem", textAlign: "center" }}>
-                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", textTransform: "uppercase", color: "var(--slate)" }}>CRITICAL</span>
+                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", textTransform: "uppercase", color: "var(--slate)" }}>OPEN CRITICAL</span>
                       <h4 style={{ margin: "0.25rem 0 0 0", color: "var(--critical-red)", fontSize: "1.35rem" }}>{criticalIssuesCount}</h4>
                     </div>
                     <div className="card-surface" style={{ padding: "0.75rem", textAlign: "center" }}>
-                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", textTransform: "uppercase", color: "var(--slate)" }}>WARNINGS</span>
+                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", textTransform: "uppercase", color: "var(--slate)" }}>OPEN WARNINGS</span>
                       <h4 style={{ margin: "0.25rem 0 0 0", color: "var(--warning-amber)", fontSize: "1.35rem" }}>{warningIssuesCount}</h4>
                     </div>
                     <div className="card-surface" style={{ padding: "0.75rem", textAlign: "center" }}>
-                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", textTransform: "uppercase", color: "var(--slate)" }}>RESOLVED</span>
-                      <h4 style={{ margin: "0.25rem 0 0 0", color: "var(--success-green)", fontSize: "1.35rem" }}>{resolvedIssuesCount}</h4>
+                      <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", textTransform: "uppercase", color: "var(--slate)" }}>APPROVED</span>
+                      <h4 style={{ margin: "0.25rem 0 0 0", color: "var(--success-green)", fontSize: "1.35rem" }}>{approvedFixesCount}</h4>
                     </div>
                   </div>
 
@@ -377,8 +370,8 @@ export default function Dashboard() {
                   {scanData.issues.length === 0 ? (
                     <div style={{ textAlign: "center", padding: "2rem", color: "var(--success-green)" }}>
                       <CheckCircle size={32} style={{ margin: "0 auto 0.75rem auto" }} />
-                      <h5 style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem" }}>Perfect compliance!</h5>
-                      <p style={{ fontSize: "0.85rem", color: "var(--slate)" }}>No accessibility violations detected on this page.</p>
+                      <h5 style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem" }}>No automated violations found</h5>
+                      <p style={{ fontSize: "0.85rem", color: "var(--slate)" }}>No violations detected by the automated checks. Manual review is still needed.</p>
                     </div>
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
@@ -407,7 +400,7 @@ export default function Dashboard() {
                                 {issue.severity.toUpperCase()}
                               </span>
                               <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--slate)" }}>
-                                {issue.status.toUpperCase()}
+                                {issue.fix?.approved === true ? "APPROVED" : issue.status.toUpperCase()}
                               </span>
                             </div>
                             <h5 style={{ fontSize: "0.95rem", margin: "0.25rem 0 0 0", fontFamily: "var(--font-serif)", color: "var(--ink)" }}>{issue.type}</h5>
@@ -439,7 +432,7 @@ export default function Dashboard() {
                     </div>
                     {selectedIssue.fix && (
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-                        <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--slate)" }}>Confidence</span>
+                        <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--slate)" }}>Estimated Confidence</span>
                         <span style={{ fontFamily: "var(--font-mono)", fontSize: "1.25rem", fontWeight: 600, color: "var(--success-green)" }}>
                           {selectedIssue.fix.confidence}%
                         </span>
@@ -475,19 +468,19 @@ export default function Dashboard() {
                       textAlign: "center"
                     }}>
                       <h5 style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem", color: selectedIssue.fix.approved ? "var(--success-green)" : "var(--critical-red)", margin: "0 0 0.5rem 0" }}>
-                        {selectedIssue.fix.approved ? "✓ Fix Approved & Resolved" : "✗ Recommendation Ignored"}
+                        {selectedIssue.fix.approved ? "✓ Fix Approved for Export" : "✗ Recommendation Ignored"}
                       </h5>
                       <p style={{ fontSize: "0.85rem", color: "var(--slate)", margin: 0 }}>
                         {selectedIssue.fix.approved 
-                          ? "This code patch has been applied. Ready to be exported." 
-                          : "This recommendation was rejected. AI reasoner will evaluate next sibling context."}
+                          ? "Approval records your review only. Export the suggestion, apply it manually and verify it on the website."
+                          : "This recommendation was ignored. The original audit finding is unchanged."}
                       </p>
                       
                       {selectedIssue.fix.approved && (
                         <div style={{ marginTop: "1rem", borderTop: "1px solid rgba(22, 163, 74, 0.15)", paddingTop: "1rem" }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
                             <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--success-green)" }}>
-                              Production Export
+                              Suggested Code Export
                             </span>
                             <div style={{ display: "flex", gap: "0.5rem" }}>
                               <button 
@@ -591,7 +584,7 @@ export default function Dashboard() {
                   <FileCode2 size={40} style={{ color: "var(--slate)", marginBottom: "1rem" }} />
                   <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.25rem", marginBottom: "0.5rem" }}>No Issue Selected</h4>
                   <p className="text-muted" style={{ fontSize: "0.9rem", maxWidth: "300px", margin: 0 }}>
-                    Select an audit violation from the list to inspect context graphs and apply accessibility fixes.
+                    Select an audit violation to inspect its context and review a suggested patch.
                   </p>
                 </div>
               )}

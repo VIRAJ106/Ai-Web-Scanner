@@ -32,3 +32,8 @@ The prototype stores findings and screenshots locally and has no production
 authentication or isolated network policy. Do not expose the scanner service
 to the public internet or scan confidential pages; suggested fixes may send
 page context to Gemini when enabled. Review suggested fixes manually.
+
+Audit scores are a heuristic based on the automated findings, not a WCAG
+compliance certification. Approving a suggested patch records a review decision
+and makes code available to export. It does not modify the audited website or
+confirm that an issue is fixed; apply and re-test patches separately.

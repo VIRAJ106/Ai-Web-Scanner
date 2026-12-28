@@ -233,10 +233,10 @@ export default function LiveReview() {
                 <Check size={28} strokeWidth={2.5} />
               </div>
               <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.5rem", margin: 0 }}>
-                Fix Approved & Applied
+                Demo Fix Approved
               </h4>
               <p className="text-muted" style={{ fontSize: "0.95rem", maxWidth: "450px", margin: 0 }}>
-                This patch has been integrated. Accessibility score improved from <strong style={{ color: "var(--ink)" }}>82/100</strong> to <strong style={{ color: "var(--success-green)" }}>92/100</strong>.
+                This is a simulated approval. No website code has been changed or re-audited.
               </p>
             </>
           ) : (
@@ -257,7 +257,7 @@ export default function LiveReview() {
                 Fix Rejected
               </h4>
               <p className="text-muted" style={{ fontSize: "0.95rem", maxWidth: "450px", margin: 0 }}>
-                AI recommendation dismissed. Accessibility AI will re-evaluate local page details and suggest an alternative solution.
+                Demo recommendation dismissed. No new audit or suggestion has been generated.
               </p>
             </>
           )}
