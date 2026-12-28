@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/database/db";
 import { runScan } from "@/scanner/playwright";
 import { normalizeScanUrl } from "@/scanner/scan-url";
+import { auditScore, resultStatus } from "@/scanner/audit-score";
 
 // POST /api/scan - triggers website scan
 export async function POST(request: Request) {
@@ -52,7 +53,6 @@ export async function GET() {
     // Gather statistics for each website
     const pages = db.getPages();
     const issues = db.getIssues();
-    const fixes = db.getFixes();
 
     const results = websites.map((w) => {
       const sitePages = pages.filter((p) => p.website_id === w.id);
@@ -63,17 +63,16 @@ export async function GET() {
       const warningCount = siteIssues.filter((i) => i.severity === "warning").length;
       const passedCount = siteIssues.filter((i) => i.severity === "passed").length;
 
-      // Basic score calculation
-      let score = 100 - (criticalCount * 10) - (warningCount * 2);
-      score = Math.max(0, score);
+      const status = resultStatus(w.status, sitePages.length > 0);
+      const score = auditScore(status, siteIssues);
 
       return {
         id: w.id,
         url: w.url,
         created_at: w.created_at,
-        status: w.status ?? "complete",
+        status,
         mode: w.mode,
-        score: w.status === "scanning" || w.status === "failed" ? null : score,
+        score,
         critical: criticalCount,
         warning: warningCount,
         passed: passedCount

@@ -41,7 +41,7 @@ interface ScanData {
   mode?: "live" | "demo";
   websiteUrl: string;
   pageTitle: string;
-  score: number;
+  score: number | null;
   issues: Issue[];
 }
 
@@ -167,7 +167,7 @@ export default function Dashboard() {
           status: "scanning",
           websiteUrl: urlInput,
           pageTitle: "Scanning...",
-          score: 100,
+          score: null,
           issues: []
         });
       } else {
@@ -347,8 +347,8 @@ export default function Dashboard() {
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", border: "1px solid var(--border-color)", padding: "0.6rem 1rem", borderRadius: "6px", backgroundColor: "var(--surface)" }}>
                       <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--slate)", textTransform: "uppercase" }}>WCAG SCORE</span>
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "1.5rem", fontWeight: 600, color: scanData.score > 90 ? "var(--success-green)" : "var(--warning-amber)" }}>
-                        {scanData.score}/100
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "1.5rem", fontWeight: 600, color: scanData.score !== null && scanData.score > 90 ? "var(--success-green)" : "var(--warning-amber)" }}>
+                        {scanData.score === null ? "Unavailable" : scanData.score + "/100"}
                       </span>
                     </div>
                   </div>

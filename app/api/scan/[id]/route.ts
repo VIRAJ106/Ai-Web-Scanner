@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/database/db";
+import { auditScore, resultStatus } from "@/scanner/audit-score";
 
 // GET /api/scan/[id] - retrieves scan status and results
 export async function GET(
@@ -13,24 +14,22 @@ export async function GET(
     const website = db.getWebsite(id);
 
     if (!website) {
-      return NextResponse.json({ status: "pending", score: 100, issues: [] });
+      return NextResponse.json({ error: "Scan not found" }, { status: 404 });
     }
 
-    if (website.status === "scanning" || website.status === "failed") {
+    const pages = db.getPagesByWebsite(id);
+    const status = resultStatus(website.status, pages.length > 0);
+    if (status !== "complete") {
       return NextResponse.json({
-        status: website.status,
+        status,
         mode: website.mode,
         websiteUrl: website.url,
         pageTitle: "",
-        score: 100,
+        score: null,
         issues: [],
       });
     }
 
-    const pages = db.getPagesByWebsite(id);
-    if (pages.length === 0) {
-      return NextResponse.json({ status: "scanning", score: 100, issues: [] });
-    }
 
     const page = pages[0];
     const issues = db.getIssuesByPage(page.id);
@@ -45,12 +44,7 @@ export async function GET(
       };
     });
 
-    // Calculate score
-    const criticalCount = issues.filter((i) => i.severity === "critical").length;
-    const warningCount = issues.filter((i) => i.severity === "warning").length;
-    
-    let score = 100 - (criticalCount * 10) - (warningCount * 2);
-    score = Math.max(0, score);
+    const score = auditScore(status, issues);
 
     return NextResponse.json({
       status: "complete",
