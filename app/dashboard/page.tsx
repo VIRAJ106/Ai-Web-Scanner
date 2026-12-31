@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
@@ -51,6 +51,12 @@ export default function Dashboard() {
   const [scanData, setScanData] = useState<ScanData | null>(null);
   const [loading, setLoading] = useState(false);
   const [startError, setStartError] = useState("");
+  const [detailError, setDetailError] = useState("");
+  const [decisionPending, setDecisionPending] = useState(false);
+  const selectedScanRef = useRef<string | null>(null);
+  const selectionVersionRef = useRef(0);
+  const detailRequestRef = useRef<AbortController | null>(null);
+  const startingScanRef = useRef(false);
   const [scanningStatus, setScanningStatus] = useState<string>("");
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
   const [recentScans, setRecentScans] = useState<any[]>([]);
@@ -69,7 +75,7 @@ export default function Dashboard() {
         setRecentScans(data);
         
         // Auto-select the most recent scan if there is one
-        if (data.length > 0 && !activeScanId) {
+        if (data.length > 0 && !selectedScanRef.current && !startingScanRef.current) {
           loadScanDetails(data[0].id);
         }
       }
@@ -79,63 +85,87 @@ export default function Dashboard() {
   };
 
   const loadScanDetails = async (scanId: string) => {
+    if (startingScanRef.current) return;
+    detailRequestRef.current?.abort();
+    const controller = new AbortController();
+    detailRequestRef.current = controller;
+    selectionVersionRef.current++;
+    selectedScanRef.current = scanId;
     setActiveScanId(scanId);
+    setScanData(null);
+    setSelectedIssue(null);
+    setDetailError("");
+    setScanningStatus("Waiting for the audit to finish...");
     setLoading(true);
     try {
-      const res = await fetch(`/api/scan/${scanId}`);
-      if (res.ok) {
-        const data = await res.json();
-        setScanData(data);
-        
-        // Auto-select first issue for convenience
-        if (data.issues && data.issues.length > 0) {
-          setSelectedIssue(data.issues[0]);
-        } else {
-          setSelectedIssue(null);
-        }
-      }
+      const res = await fetch(`/api/scan/${scanId}`, { signal: controller.signal });
+      if (!res.ok) throw new Error(res.status === 404 ? "This scan could not be found." : "Could not load scan details.");
+      const data: ScanData = await res.json();
+      if (controller.signal.aborted || selectedScanRef.current !== scanId) return;
+      setScanData(data);
+      setSelectedIssue(data.issues[0] ?? null);
     } catch (err) {
-      console.error("Failed to load scan details:", err);
+      if (!controller.signal.aborted && selectedScanRef.current === scanId) {
+        setDetailError(err instanceof Error ? err.message : "Could not load scan details.");
+      }
     } finally {
-      setLoading(false);
+      if (detailRequestRef.current === controller && !controller.signal.aborted) setLoading(false);
     }
   };
 
-  // Poll for scanning completion
+  // Only poll the active scan. Schedule the next request after this request settles.
   useEffect(() => {
-    if (!activeScanId || scanData?.status === "complete" || scanData?.status === "failed") return;
+    if (!activeScanId || scanData?.status !== "scanning") return;
+    const scanId = activeScanId;
+    const version = selectionVersionRef.current;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const isCurrent = () => !controller.signal.aborted && selectedScanRef.current === scanId && selectionVersionRef.current === version;
 
-    let intervalId: NodeJS.Timeout;
-
-    const checkStatus = async () => {
+    async function checkStatus() {
       try {
-        const res = await fetch(`/api/scan/${activeScanId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setScanData(data);
-          
-          if (data.status === "complete" || data.status === "failed") {
-            clearInterval(intervalId);
-            fetchRecentScans();
-            if (data.issues && data.issues.length > 0) {
-              setSelectedIssue(data.issues[0]);
-            }
-          } else {
-            setScanningStatus("Waiting for the audit to finish...");
-          }
+        const res = await fetch(`/api/scan/${scanId}`, { signal: controller.signal });
+        if (!isCurrent()) return;
+        if (res.status === 404) {
+          setDetailError("This scan could not be found.");
+          setScanData(null);
+          setSelectedIssue(null);
+          return;
         }
-      } catch (err) {
-        console.error("Error polling scan status:", err);
+        if (!res.ok) throw new Error("Could not refresh scan status. Retrying...");
+        const data: ScanData = await res.json();
+        if (!isCurrent()) return;
+        setDetailError("");
+        setScanData(data);
+        if (data.status !== "scanning") {
+          setSelectedIssue(data.issues[0] ?? null);
+          void fetchRecentScans();
+          return;
+        }
+        setScanningStatus("Waiting for the audit to finish...");
+      } catch {
+        if (isCurrent()) setDetailError("Could not refresh scan status. Retrying...");
       }
-    };
+      if (isCurrent()) timer = setTimeout(checkStatus, 2000);
+    }
 
-    intervalId = setInterval(checkStatus, 2000);
-    return () => clearInterval(intervalId);
+    timer = setTimeout(checkStatus, 2000);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [activeScanId, scanData?.status]);
+
+  useEffect(() => () => detailRequestRef.current?.abort(), []);
 
   const handleStartScan = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!urlInput.trim()) return;
+    if (!urlInput.trim() || startingScanRef.current) return;
+    startingScanRef.current = true;
+    selectionVersionRef.current++;
+    detailRequestRef.current?.abort();
+    selectedScanRef.current = null;
+    setDetailError("");
 
     setLoading(true);
     setStartError("");
@@ -153,6 +183,7 @@ export default function Dashboard() {
 
       if (res.ok) {
         const { scanId } = await res.json();
+        selectedScanRef.current = scanId;
         setActiveScanId(scanId);
         setScanData({
           status: "scanning",
@@ -169,12 +200,19 @@ export default function Dashboard() {
       console.error("Failed to start scan:", err);
       setStartError("Failed to initiate scan.");
     } finally {
+      startingScanRef.current = false;
       setLoading(false);
     }
   };
 
   const handleDecision = async (issueId: string, approved: boolean) => {
-    if (!scanData || !selectedIssue?.fix) return;
+    if (!scanData || !selectedIssue?.fix || selectedIssue.id !== issueId || decisionPending) return;
+    const scanId = selectedScanRef.current;
+    if (!scanId) return;
+    const version = selectionVersionRef.current;
+    const isCurrent = () => selectedScanRef.current === scanId && selectionVersionRef.current === version;
+    setDecisionPending(true);
+    setDetailError("");
     
     const decisionEndpoint = approved ? "approve" : "reject";
     const fixId = selectedIssue.fix.id;
@@ -186,10 +224,14 @@ export default function Dashboard() {
 
       if (res.ok) {
         // Refresh local scan details to reflect changes
-        loadScanDetails(activeScanId!);
+        if (isCurrent()) void loadScanDetails(scanId);
+      } else if (isCurrent()) {
+        setDetailError("Could not save the review decision.");
       }
-    } catch (err) {
-      console.error(`Failed to ${decisionEndpoint} fix:`, err);
+    } catch {
+      if (isCurrent()) setDetailError("Could not save the review decision.");
+    } finally {
+      setDecisionPending(false);
     }
   };
 
@@ -218,6 +260,7 @@ export default function Dashboard() {
               <input
                 type="text"
                 placeholder="Enter domain (e.g. bakery.com)"
+                aria-label="Website URL"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 style={{
@@ -264,6 +307,7 @@ export default function Dashboard() {
                       <button
                         key={site.id}
                         onClick={() => loadScanDetails(site.id)}
+                        aria-pressed={activeScanId === site.id}
                         style={{
                           display: "flex",
                           justifyContent: "space-between",
@@ -315,6 +359,8 @@ export default function Dashboard() {
 
               {/* Stats overview */}
               {startError && <p role="alert">{startError}</p>}
+              {detailError && <p role="alert">{detailError}</p>}
+              {loading && !scanData && <p role="status">Loading scan details...</p>}
 
               {scanData?.mode === "demo" && (
                 <p role="status">Demo mode: synthetic findings, not a real website audit.</p>
@@ -381,6 +427,7 @@ export default function Dashboard() {
                           <button
                             key={issue.id}
                             onClick={() => setSelectedIssue(issue)}
+                            aria-pressed={isSelected}
                             style={{
                               display: "flex",
                               flexDirection: "column",
@@ -559,6 +606,7 @@ export default function Dashboard() {
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: "1rem", marginTop: "0.5rem" }}>
                           <button
                             onClick={() => handleDecision(selectedIssue.id, false)}
+                            disabled={decisionPending}
                             className="btn btn-secondary"
                             style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.6rem 1.25rem" }}
                           >
@@ -567,6 +615,7 @@ export default function Dashboard() {
                           </button>
                           <button
                             onClick={() => handleDecision(selectedIssue.id, true)}
+                            disabled={decisionPending}
                             className="btn btn-primary"
                             style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.6rem 1.25rem", backgroundColor: "var(--success-green)" }}
                           >
