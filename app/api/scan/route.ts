@@ -4,6 +4,7 @@ import { db } from "@/database/db";
 import { runScan } from "@/scanner/playwright";
 import { normalizeScanUrl } from "@/scanner/scan-url";
 import { auditScore, resultStatus } from "@/scanner/audit-score";
+import { newestScansFirst } from "@/scanner/scan-history";
 
 // POST /api/scan - triggers website scan
 export async function POST(request: Request) {
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
 // GET /api/scan - lists all scanned websites
 export async function GET() {
   try {
-    const websites = db.getWebsites();
+    const websites = newestScansFirst(db.getWebsites());
     // Gather statistics for each website
     const pages = db.getPages();
     const issues = db.getIssues();
